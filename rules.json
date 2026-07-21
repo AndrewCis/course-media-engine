@@ -1,0 +1,25 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.skool.com/"
+        },
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://www.skool.com"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||video.skool.com/",
+      "resourceTypes": ["xmlhttprequest", "media", "other"]
+    }
+  }
+]

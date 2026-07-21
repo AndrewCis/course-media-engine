@@ -1,0 +1,28 @@
+# Generated extension/store metadata
+_metadata/
+
+# Build and packaged artifacts
+*.zip
+dist/
+build/
+
+# Installed dependencies and logs
+node_modules/
+*.log
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test output
+coverage/
+test-results/
+playwright-report/

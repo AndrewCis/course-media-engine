@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Course Media Engine",
+  "version": "0.3.3",
+  "description": "Motor modular para exportar contenido propio o autorizado de plataformas de cursos.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "downloads",
+    "declarativeNetRequestWithHostAccess",
+    "offscreen",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "skool_media_headers",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.skool.com/*",
+        "https://*.skool.com/*",
+        "https://www.loom.com/*",
+        "https://*.loom.com/*"
+      ],
+      "js": [
+        "content/observer.js",
+        "content/skool-course.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Course Media Engine",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
