@@ -487,26 +487,47 @@ function interactWithCanvaDownload(action) {
     .trim()
     .toLowerCase();
   const visible = (element) => {
+    if (element.closest("[hidden], [aria-hidden='true'], [inert]")) return false;
     const style = getComputedStyle(element);
     const rect = element.getBoundingClientRect();
-    return style.visibility !== "hidden" && style.display !== "none" && rect.width > 2 && rect.height > 2;
+    return style.visibility !== "hidden" && style.display !== "none" && style.opacity !== "0" &&
+      rect.width > 2 && rect.height > 2;
   };
-  const label = (element) => normalize(
-    element.getAttribute("aria-label") || element.getAttribute("title") ||
-    element.getAttribute("data-testid") || element.textContent
+  const unavailable = (element) => Boolean(
+    element.matches(":disabled, [disabled], [aria-disabled='true']") ||
+    element.closest("[aria-busy='true']")
   );
+  const label = (element) => normalize([
+    element.getAttribute("aria-label"),
+    element.getAttribute("title"),
+    element.getAttribute("data-testid"),
+    element.textContent
+  ].filter(Boolean).join(" "));
   const interactive = Array.from(document.querySelectorAll(
     "button, [role='button'], [role='menuitem'], [role='option'], [role='combobox'], a[href], select"
   )).filter(visible);
   const inOverlay = (element) => Boolean(element.closest("[role='dialog'], [role='menu'], [role='listbox'], [data-testid*='download' i]"));
+  const inDownloadPanel = (element) => {
+    let parent = element;
+    for (let depth = 0; parent && parent !== document.body && depth < 7; depth += 1, parent = parent.parentElement) {
+      const text = label(parent);
+      if (/(?:file type|tipo de archivo|formato|pdf standard|pdf estandar|pdf print|pdf para impresion)/.test(text) &&
+          /(?:download|descargar|export|exportar)/.test(text)) return true;
+    }
+    return false;
+  };
   const choose = (patterns, options = {}) => interactive
     .map((element) => {
       const text = label(element);
       const matched = patterns.some((pattern) => pattern.test(text));
-      if (!matched) return null;
+      if (!matched || (options.enabled !== false && unavailable(element))) return null;
+      const downloadPanel = inDownloadPanel(element);
+      if (options.requireDownloadPanel && !downloadPanel) return null;
       let score = 0;
       if (options.exact?.some((value) => text === value)) score += 100;
       if (inOverlay(element)) score += options.preferOverlay === false ? 0 : 35;
+      if (downloadPanel) score += options.preferDownloadPanel === false ? 0 : 80;
+      if (/download|descargar|export|exportar/.test(String(element.getAttribute("data-testid") || ""))) score += 20;
       if (element.matches("button, [role='button'], [role='menuitem'], [role='option']")) score += 10;
       return { element, text, score };
     })
@@ -514,6 +535,9 @@ function interactWithCanvaDownload(action) {
     .sort((left, right) => right.score - left.score)[0] || null;
   const click = (match) => {
     if (!match?.element) return { ok: false };
+    if (unavailable(match.element)) return { ok: false, disabled: true, text: match.text };
+    match.element.scrollIntoView({ block: "center", inline: "center" });
+    match.element.focus({ preventScroll: true });
     match.element.click();
     return { ok: true, text: match.text };
   };
@@ -560,7 +584,19 @@ function interactWithCanvaDownload(action) {
     return { ok: nativeSelected || selectedControl };
   }
   if (action === "submit-download") {
-    return click(choose([/^(download|descargar)$/], { exact: ["download", "descargar"] }));
+    const patterns = [
+      /^(?:download|descargar)(?!.*(?:watermark|marca de agua|watermarked|borrador))(?:\b|\s)/,
+      /^(?:export|exportar)(?:\b|\s)/
+    ];
+    return click(
+      choose(patterns, {
+        exact: ["download", "descargar", "export", "exportar"],
+        requireDownloadPanel: true
+      }) ||
+      choose(patterns, {
+        exact: ["download", "descargar", "export", "exportar"]
+      })
+    );
   }
   if (action === "watermark") {
     return click(choose([
@@ -655,9 +691,9 @@ async function downloadCanvaOfficialPdf(resource) {
     const verifiedPdf = await runCanvaUiAction(created.id, "verify-pdf", 4_000);
     if (!verifiedPdf?.ok) throw new Error("Canva no confirmó que el formato seleccionado sea PDF.");
 
-    const submitted = await runCanvaUiAction(created.id, "submit-download", 7_000);
+    const submitted = await runCanvaUiAction(created.id, "submit-download", 20_000);
     if (!submitted?.ok) throw new Error("Canva no habilitó el botón final de descarga PDF.");
-    let downloadId = await waitForCanvaDownloadId(4_000);
+    let downloadId = await waitForCanvaDownloadId(8_000);
     if (!downloadId) {
       const state = await runCanvaUiAction(created.id, "inspect", 1_500);
       if (state?.hasWatermark) {
@@ -667,6 +703,8 @@ async function downloadCanvaOfficialPdf(resource) {
       } else if (state?.hasPaywall) {
         throw new Error("Canva exige una licencia Premium y no ofreció una descarga con marca de agua.");
       } else {
+        const retried = await runCanvaUiAction(created.id, "submit-download", 12_000);
+        if (!retried?.ok) throw new Error("Canva retiró o deshabilitó el botón final de descarga PDF.");
         downloadId = await waitForCanvaDownloadId(30_000);
       }
     }

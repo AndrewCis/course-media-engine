@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Course Media Engine",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Motor modular para exportar contenido propio o autorizado de plataformas de cursos.",
   "minimum_chrome_version": "116",
   "permissions": [

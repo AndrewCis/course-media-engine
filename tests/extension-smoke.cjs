@@ -22,7 +22,7 @@ async function main() {
         <div id="share-menu" role="menu" hidden><button id="open-download">Descargar</button></div>
         <div id="download-panel" role="dialog" hidden>
           <label>Tipo de archivo <select aria-label="Tipo de archivo"><option value="png">PNG</option><option value="pdf">PDF estándar</option></select></label>
-          <button id="final-download">Descargar</button>
+          <button id="final-download" aria-label="Exportar diseño" data-testid="download-button" disabled>Descargar 2 páginas</button>
           <button id="watermark">Descargar borrador con marca de agua</button>
         </div>
         <script>
@@ -30,7 +30,10 @@ async function main() {
           document.querySelector('#open-download').onclick = () => {
             document.querySelector('#share-menu').hidden = true;
             document.querySelector('#download-panel').hidden = false;
+            setTimeout(() => document.querySelector('#final-download').disabled = false, 50);
           };
+          window.finalDownloadClicks = 0;
+          document.querySelector('#final-download').onclick = () => window.finalDownloadClicks += 1;
         </script>`);
       return;
     }
@@ -75,7 +78,10 @@ async function main() {
     assert.equal((await canvaMock.evaluate(() => interactWithCanvaDownload("open-format"))).selected, true);
     assert.equal(await canvaMock.locator("select").inputValue(), "pdf");
     assert.equal((await canvaMock.evaluate(() => interactWithCanvaDownload("verify-pdf"))).ok, true);
+    assert.equal((await canvaMock.evaluate(() => interactWithCanvaDownload("submit-download"))).ok, false);
+    await canvaMock.waitForFunction(() => !document.querySelector('#final-download').disabled);
     assert.equal((await canvaMock.evaluate(() => interactWithCanvaDownload("submit-download"))).ok, true);
+    assert.equal(await canvaMock.evaluate(() => window.finalDownloadClicks), 1);
     assert.equal((await canvaMock.evaluate(() => interactWithCanvaDownload("watermark"))).ok, true);
     await canvaMock.close();
     const page = await context.newPage();

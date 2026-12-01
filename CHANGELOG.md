@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.4-alpha
+
+- Reconoce botones finales de Canva con textos variables como `Descargar 2 páginas` o `Exportar diseño`.
+- Espera a que el botón oficial esté visible y habilitado antes de pulsarlo.
+- Prioriza la acción dentro del panel activo de exportación y evita confundirla con el menú anterior.
+- Mantiene separada la descarga con marca de agua y solo la usa cuando Canva la ofrece explícitamente.
+- Reintenta una vez el botón final si Canva vuelve a renderizar el diálogo antes de iniciar la descarga.
+
 ## 0.3.3-alpha
 
 - Incorpora una identidad visual propia basada en libro académico, reproducción y archivo audiovisual.
