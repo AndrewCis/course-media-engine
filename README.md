@@ -80,6 +80,9 @@ vendor/      mux.js, Mediabunny and pdf-lib, unmodified
 
 Made by **Juan Cisneros**.
 
-No license has been chosen yet for the extension's own code, so it remains all rights reserved.
-The bundled libraries keep their own licenses — mux.js (Apache-2.0), Mediabunny (MPL-2.0) and
-pdf-lib (MIT); see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and `vendor/`.
+The extension's own code is released under the [MIT License](LICENSE). The bundled libraries
+keep their own licenses — mux.js (Apache-2.0), Mediabunny (MPL-2.0) and pdf-lib (MIT); see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and `vendor/`.
+
+The license covers the code, not the content it handles: using the extension does not grant
+any right over courses or materials that belong to someone else.
