@@ -1,56 +1,85 @@
-# Course Media Engine 0.3.3-alpha
+# Course Media Engine
 
-Extensión Manifest V3 separada de Skool Local Downloader. Analiza contenido autorizado, agrupa fuentes por trabajo/pestaña/frame y guarda video o recursos compatibles. En Skool también recorre cursos completos y conserva módulos, lecciones y carpetas.
+**A browser extension (Manifest V3) for exporting course content you own or are authorized to
+keep — video, PDFs and attachments — with the course's structure intact.**
 
-## Compatibilidad de esta entrega
+Version 0.3.4-alpha · Chrome and Edge · JavaScript, no build step
 
-- Fuentes directas: MP4, MOV, audio, subtítulos y adjuntos enlazados.
-- Procesadas localmente: HLS VOD sin cifrar y WebM; salida MP4 cuando corresponde.
-- Proveedores iniciales: Mux, Wistia, Bunny Stream, Loom y HTML5 genérico.
-- Vimeo y Cloudflare Stream aparecen con diagnóstico, pero exigen una futura conexión oficial del propietario.
-- Detecta páginas de Skool, Kajabi, Teachable, Thinkific, Podia, Circle, LearnWorlds y WordPress/LearnDash.
-- El adaptador Skool inventaría el curso completo, navega cada lección secuencialmente y reanuda el lote tras cerrar el popup o reiniciar el service worker.
-- Modos Skool: **Todo**, **PDFs + recursos** y **Solo recursos**.
-- Los diseños Canva se descargan mediante su interfaz oficial en PDF; si Canva ofrece una copia con marca de agua, esa alternativa también es compatible.
-- Los enlaces documentales de Google Drive usan sus rutas oficiales de exportación y se rechazan logos, manifiestos y archivos internos de las páginas intermedias.
+> **Español:** la descripción original en español está en [`README.es.md`](README.es.md).
 
-La extensión no descifra DRM, no procesa HLS cifrado, DASH ni transmisiones en vivo. Tampoco intenta evadir contraseñas, firmas ni permisos.
+<p>
+  <img src="tests/popup-smoke.png" alt="Popup, light theme" width="300">
+  <img src="tests/popup-smoke-dark.png" alt="Popup, dark theme" width="300">
+</p>
 
-## Instalación local
+## What it does
 
-1. Abre `chrome://extensions` o `edge://extensions`.
-2. Activa **Modo de desarrollador**.
-3. Pulsa **Cargar descomprimida** y elige esta carpeta.
-4. Abre una lección autorizada y pulsa **Analizar esta pestaña**.
-5. Si la fuente aún no aparece, reproduce el video unos segundos.
+Open a lesson, press **Analizar** (*analyze this tab*; the interface is in Spanish), and the extension lists what the page actually
+contains: the lesson video in its best available quality, linked PDFs, subtitles and
+attachments. You pick what to keep and it is saved locally, organized by chapter and lesson.
 
-Los permisos de sitio se solicitan al usar cada página o proveedor. Los trabajos permanecen en `chrome.storage.local` y el service worker reanuda elementos que quedaron en cola.
+- **Video sources:** direct MP4/MOV/audio files, plus unencrypted HLS (VOD) and WebM, which are
+  processed into MP4 locally in the browser.
+- **Providers:** Mux, Wistia, Bunny Stream, Loom and generic HTML5 players. Vimeo and Cloudflare
+  Stream are detected but left to an official owner connection.
+- **Whole-course export on Skool:** inventories modules and lessons, walks them one by one, keeps
+  the folder structure, and resumes the batch if the popup closes or the service worker restarts.
+  Three modes: everything, PDFs plus resources, or resources only.
+- **Documents:** Canva designs through Canva's own *Share → Download → PDF* flow, and Google Drive
+  documents through Drive's official export routes.
+- **Platform detection:** Skool, Kajabi, Teachable, Thinkific, Podia, Circle, LearnWorlds and
+  WordPress/LearnDash pages are recognized; full inventories beyond Skool are on the roadmap.
+- **Isolation and queueing:** sources are grouped per job, tab and frame, the queue persists in
+  `chrome.storage.local`, and only one heavy media job runs at a time.
 
-## Interfaz académica
+## What it does not do
 
-- Temas claro y oscuro persistentes; el oscuro utiliza una paleta espresso, nogal y cognac.
-- Jerarquía editorial por capítulos y listas de fuentes tipo índice, sin tarjetas anidadas.
-- Selección múltiple persistente: se marca inicialmente el mejor video y los recursos adjuntos.
-- Descarga de la selección o de una fuente individual.
-- Estados de error y progreso integrados dentro de cada entrada.
+- It does **not** remove or bypass DRM, and it refuses encrypted HLS, DASH and live streams.
+- It does **not** get around passwords, paywalls, licenses or permissions: it only sees what the
+  signed-in user can already open in that browser profile. If Canva requires a license and offers
+  no watermarked copy, the item is logged as an error and the course continues.
 
-## Arquitectura
+**Use it only on content you own or have permission to export, and within the terms of each
+platform.**
 
-- `core/`: trabajos persistentes, selección, permisos y clasificación.
-- `providers/`: adaptadores independientes de proveedor.
-- `platforms/`: registro de plataformas; sus inventarios completos se añadirán por separado.
-- `content/observer.js`: observación de elementos, frames, recursos de red y adjuntos.
-- `offscreen/processor.js`: transmux/remux local reutilizado del motor estable.
-- `popup/`: interfaz y diagnósticos.
-- `tests/`: regresión de aislamiento, selección, adaptadores y rechazos.
+## Permissions, stated plainly
 
-## Estado del roadmap
+Besides the usual extension permissions (`downloads`, `storage`, `tabs`, `scripting`,
+`offscreen`), it asks for site access per page or provider when it is used. One
+`declarativeNetRequest` rule (`rules.json`) sets the `Referer` and `Origin` headers that Skool's
+video host expects, so lesson video already available to the user can be fetched for saving.
 
-- [x] Motor y contratos comunes.
-- [x] Aislamiento por trabajo, pestaña y frame.
-- [x] Cola persistente y un procesamiento multimedia pesado a la vez.
-- [x] Detector HTML5/HLS y adaptadores Mux, Wistia y Bunny.
-- [x] Diagnósticos centrales de rechazo.
-- [ ] Inventarios completos para cada plataforma de cursos.
-- [ ] Conexiones oficiales de propietario para Vimeo y Cloudflare.
-- [ ] Exportación de estructura completa con texto, imágenes y adjuntos por plataforma.
+## Install (developer mode)
+
+1. Open `chrome://extensions` or `edge://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose this folder.
+4. Open a lesson you are authorized to export and press **Analizar**.
+5. If a source does not show up yet, play the video for a few seconds.
+
+## Tests
+
+```powershell
+node --test tests/*.test.js        # engine, selection, adapters and rejections
+node tests/extension-smoke.cjs     # end-to-end popup and Canva flow (needs Playwright and Edge)
+```
+
+## Structure
+
+```
+core/        persistent jobs, source selection, permissions, URL rules
+providers/   one adapter per video provider (Mux, Wistia, Bunny, Loom, HTML5, owner-only)
+platforms/   course-platform registry
+content/     page observer and the Skool course walker
+offscreen/   local HLS/WebM to MP4 processing
+popup/       interface and diagnostics
+vendor/      mux.js, Mediabunny and pdf-lib, unmodified
+```
+
+## Author and license
+
+Made by **Juan Cisneros**.
+
+No license has been chosen yet for the extension's own code, so it remains all rights reserved.
+The bundled libraries keep their own licenses — mux.js (Apache-2.0), Mediabunny (MPL-2.0) and
+pdf-lib (MIT); see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and `vendor/`.
