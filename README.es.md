@@ -54,3 +54,8 @@ Los permisos de sitio se solicitan al usar cada página o proveedor. Los trabajo
 - [ ] Inventarios completos para cada plataforma de cursos.
 - [ ] Conexiones oficiales de propietario para Vimeo y Cloudflare.
 - [ ] Exportación de estructura completa con texto, imágenes y adjuntos por plataforma.
+
+## Créditos de desarrollo
+
+**Juan Cisneros** desarrolló la extensión original y casi todas sus funciones con
+**ChatGPT (OpenAI)**.
