@@ -59,4 +59,5 @@ Los permisos de sitio se solicitan al usar cada página o proveedor. Los trabajo
 
 Extensión creada y mantenida por **[Juan Cisneros](https://github.com/AndrewCis)**.
 
-Desarrollada con asistencia de ChatGPT.
+Las funciones de la extensión se desarrollaron con asistencia de ChatGPT.
+Claude Code ayudó con el diseño de la interfaz.

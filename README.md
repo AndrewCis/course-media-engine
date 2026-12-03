@@ -80,7 +80,8 @@ vendor/      mux.js, Mediabunny and pdf-lib, unmodified
 
 Created and maintained by **[Juan Cisneros](https://github.com/AndrewCis)**.
 
-Developed with assistance from ChatGPT.
+The extension's functionality was developed with assistance from ChatGPT.
+Claude Code assisted with the interface design.
 
 The extension's own code is released under the [MIT License](LICENSE). The bundled libraries
 keep their own licenses — mux.js (Apache-2.0), Mediabunny (MPL-2.0) and pdf-lib (MIT); see
